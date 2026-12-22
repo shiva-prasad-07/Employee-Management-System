@@ -1,63 +1,115 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Management System</title>
+    <title>Employee Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <main class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div>
+                    <p class="brand-kicker">People Operations</p>
+                    <h1>Employee Management</h1>
+                </div>
+            </div>
 
-    <h1>Employee Management System</h1>
+            <a class="primary-btn header-action" href="{{ url_for('main.add_employee') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Add employee
+            </a>
+        </header>
 
-    <a href="{{ url_for('main.add_employee') }}">Add New Employee</a>
+        <section class="page-content">
+            <div class="directory-heading">
+                <div>
+                    <p class="eyebrow">Organization</p>
+                    <h2>Employee Directory</h2>
+                </div>
 
-    <h2>Employee Directory</h2>
+                <div class="employee-count">
+                    <span>{{ employees|length }}</span>
+                    <small>Employees</small>
+                </div>
+            </div>
 
-    <form action="{{ url_for('main.search_employee') }}" method="GET">
-        <input type="text" name="keyword" placeholder="Search employee by name">
-        <button type="submit">Search</button>
-    </form>
+            <div class="toolbar">
+                <form class="search-form" action="{{ url_for('main.search_employee') }}" method="GET">
+                    <label for="employee-search">Search</label>
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                        <input id="employee-search" type="search" name="keyword" placeholder="Search by employee name" value="{{ keyword or '' }}">
+                    </div>
+                    <button class="search-btn" type="submit">Search</button>
+                </form>
+            </div>
 
-    <table border="1" cellpadding="10">
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Department</th>
-            <th>Salary</th>
-            <th>Joining Date</th>
-            <th>Actions</th>
-        </tr>
-
-        {% for employee in employees %}
-        <tr>
-            <td>{{ employee.employee_id }}</td>
-            <td>{{ employee.full_name }}</td>
-            <td>{{ employee.email }}</td>
-            <td>{{ employee.phone }}</td>
-            <td>{{ employee.department }}</td>
-            <td>{{ employee.salary }}</td>
-            <td>{{ employee.joining_date }}</td>
-
-            <td>
-                <a href="{{ url_for('main.edit_employee', id=employee.employee_id) }}">Edit</a>
-
-                
-<form action="{{ url_for('main.delete_employee', id=employee.employee_id) }}" method="POST"
-      onsubmit="return confirm('Are you sure you want to delete this employee?');">
-
-    <button type="submit">Delete</button>
-
-</form>
-
-            </td>
-        </tr>
-        {% endfor %}
-
-    </table>
-
+            <div class="table-card">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Department</th>
+                                <th>Salary</th>
+                                <th>Joining date</th>
+                                <th class="actions-column">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for employee in employees %}
+                            <tr>
+                                <td><span class="id-text">#{{ employee.employee_id }}</span></td>
+                                <td>
+                                    <div class="employee-name">
+                                        <span class="avatar">{{ employee.full_name[0]|upper }}</span>
+                                        <strong>{{ employee.full_name }}</strong>
+                                    </div>
+                                </td>
+                                <td><a class="email-link" href="mailto:{{ employee.email }}">{{ employee.email }}</a></td>
+                                <td>{{ employee.phone or '—' }}</td>
+                                <td><span class="department-badge">{{ employee.department or 'Unassigned' }}</span></td>
+                                <td class="salary-cell">{{ "{:,.2f}".format(employee.salary|float) if employee.salary is not none else '—' }}</td>
+                                <td>{{ employee.joining_date.strftime('%b %d, %Y') if employee.joining_date else '—' }}</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a class="icon-btn edit-btn" href="{{ url_for('main.edit_employee', id=employee.employee_id) }}" title="Edit employee" aria-label="Edit {{ employee.full_name }}">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                        </a>
+                                        <form action="{{ url_for('main.delete_employee', id=employee.employee_id) }}" method="POST" onsubmit="return confirm('Delete {{ employee.full_name }}?');">
+                                            <button class="icon-btn delete-btn" type="submit" title="Delete employee" aria-label="Delete {{ employee.full_name }}">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="8">
+                                    <div class="empty-state">
+                                        <strong>No employees found</strong>
+                                        <span>Try another search or add a new employee.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
 </body>
 </html>

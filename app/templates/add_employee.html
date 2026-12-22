@@ -1,48 +1,60 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Employee</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
+    <main class="form-page">
+        <section class="form-card">
+            <a class="back-link" href="{{ url_for('main.home') }}">← Back to directory</a>
+            <div class="form-heading">
+                <p class="eyebrow">New record</p>
+                <h1>Add Employee</h1>
+                <p>Enter the employee’s information to create a new record.</p>
+            </div>
 
-    <div class="form-container">
-
-        <h1>Add New Employee</h1>
-
-        <p class="subtitle">Enter employee details below</p>
-
-        <form method="POST">
-
-            <label>Full Name</label>
-            <input type="text" name="full_name" placeholder="Enter full name" required>
-
-            <label>Email Address</label>
-            <input type="email" name="email" placeholder="Enter email address" required>
-
-            <label>Phone Number</label>
-            <input type="text" name="phone" placeholder="Enter phone number">
-
-            <label>Department</label>
-            <input type="text" name="department" placeholder="Enter department">
-
-            <label>Salary</label>
-            <input type="number" name="salary" step="0.01" placeholder="Enter salary">
-
-            <label>Joining Date</label>
-            <input type="date" name="joining_date" required>
-
-            <button type="submit" class="save-btn">Save Employee</button>
-
-        </form>
-
-        <a href="/" class="back-link">← Back to Dashboard</a>
-
-    </div>
-
+            <form method="POST" class="employee-form">
+                {% if error %}
+                <div class="form-error" role="alert">{{ error }}</div>
+                {% endif %}
+                <div class="form-grid">
+                    <div class="field field-full">
+                        <label for="full_name">Full name</label>
+                        <input id="full_name" type="text" name="full_name" placeholder="e.g. Alex Morgan" value="{{ form.full_name if form else '' }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input id="email" type="email" name="email" placeholder="alex@company.com" value="{{ form.email if form else '' }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Phone number</label>
+                        <input id="phone" type="text" name="phone" placeholder="+1 555 000 0000" value="{{ form.phone if form else '' }}">
+                    </div>
+                    <div class="field">
+                        <label for="department">Department</label>
+                        <input id="department" type="text" name="department" placeholder="e.g. Engineering" value="{{ form.department if form else '' }}">
+                    </div>
+                    <div class="field">
+                        <label for="salary">Salary</label>
+                        <input id="salary" type="number" name="salary" step="0.01" min="0" max="99999999.99" placeholder="0.00" value="{{ form.salary if form else '' }}">
+                    </div>
+                    <div class="field field-full">
+                        <label for="joining_date">Joining date</label>
+                        <input id="joining_date" type="date" name="joining_date" value="{{ form.joining_date if form else '' }}" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <a class="secondary-btn" href="{{ url_for('main.home') }}">Cancel</a>
+                    <button type="submit" class="primary-btn save-btn">Save employee</button>
+                </div>
+            </form>
+        </section>
+    </main>
 </body>
 </html>
